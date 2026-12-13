@@ -1,7 +1,11 @@
 {
   "name": "bc-herdr-mods",
   "private": true,
+  "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test test/*.test.js",
     "install-mods": "node scripts/install.mjs"

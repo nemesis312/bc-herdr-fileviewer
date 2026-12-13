@@ -1,63 +1,121 @@
 # bc-herdr-mods
 
-Mods for the [Herdr](https://herdr.dev) desktop app. Built and tested on Herdr 0.1.21 for macOS.
+Mods for the [Herdr](https://herdr.dev) desktop app. There is one so far: **md-viewer**, which lets you read Markdown files beside your terminal.
 
-## md-viewer
+[![CI](https://github.com/nemesis312/bc-herdr-mods/actions/workflows/ci.yml/badge.svg)](https://github.com/nemesis312/bc-herdr-mods/actions/workflows/ci.yml)
 
-Reads Markdown files in a pane to the right of the terminal, with a **Raw | Preview** switch. It is read-only and never writes to your documents.
+| Preview | Raw |
+|---|---|
+| ![A Markdown file rendered in the viewer](docs/images/preview.png) | ![The same file as highlighted source](docs/images/raw.png) |
 
-Open a file in any of these ways:
+## Install
 
-| From | How |
+You need:
+
+- The Herdr desktop app. Tested on version 0.1.21 for macOS only.
+- The `herdr-app` command. Check with `herdr-app status`, which must work while Herdr is open.
+- [Node.js](https://nodejs.org) 20 or newer, and Git.
+
+With Herdr open, run:
+
+```sh
+git clone https://github.com/nemesis312/bc-herdr-mods.git
+cd bc-herdr-mods
+npm run install-mods
+```
+
+There are no packages to install first. Herdr loads the mod right away, without a restart. Press `Cmd+Shift+M` to try it.
+
+> [!IMPORTANT]
+> The installer switches you to a copy of Herdr's `main` layout, because Herdr's own layouts are read-only. If you use a layout of your own, see [Keep your own layout](#keep-your-own-layout).
+
+### What the installer changes
+
+Everything is in `~/.config/herdr-app`:
+
+1. Copies the mod to `mods/md-viewer`.
+2. Clones Herdr's Files mod as `mods/bc-files`, with two changes: Markdown files open in the viewer, and the panel stays on the terminal's folder while the viewer has focus.
+3. Clones the `main` layout as `layouts/bc-main.json`, uses `bc-files` in it, turns on terminal links, and switches to it the first time.
+4. Saves a backup of `keys.json`, then adds `cmd-shift-m` to it. If you already use that key, it is left alone.
+
+Two side effects to know about:
+
+- The two clones don't receive Herdr's updates. See [Update](#update).
+- Once `keys.json` has been edited, Herdr no longer adds new default shortcuts to it.
+
+Herdr mods are not sandboxed. This one runs `sh`, `git` and `find` to list files, and `open` for web links. It makes no network requests and never writes to your documents.
+
+### Keep your own layout
+
+After running the installer, switch back to your layout:
+
+```sh
+herdr-app do layout.switch '{"name":"YOUR-LAYOUT"}'
+```
+
+The shortcut and the command palette work in any layout. For terminal links, add this to the root of `layouts/YOUR-LAYOUT.json`:
+
+```json
+"link_handlers": ["md-viewer"]
+```
+
+For the Files panel, change `"mod": "files"` to `"mod": "bc-files"` in the same file.
+
+## Use
+
+| Open a file from | How |
 |---|---|
 | Keyboard | `Cmd+Shift+M`, type to filter, arrows and Enter |
 | Command palette | "Open Markdown file" |
 | Terminal | Cmd-click a `.md` path |
 | Files panel | Click a `.md` file |
 
+- Switch between **Raw** and **Preview** in the header. The next file opens in the view you used last.
 - Each tab has one viewer. Opening another file reuses it.
-- A file opens in the view you used last; the first time, that's Preview.
 - The file reloads when it changes: within about 2 seconds here, about 5 on a remote machine.
 - Links to other Markdown files open in the viewer. `http`, `https` and `mailto` links open in your default app. Other links do nothing.
 - Embedded HTML shows as plain text.
 
-### Install
+### Limits
 
-Herdr must be running, and Node must be installed.
+- Images show as blank space in Preview, because Herdr's renderer doesn't load them.
+- Files over 1 MB can't be opened (a Herdr limit).
+- Herdr doesn't make bare file names clickable in the terminal: `docs/plan.md` and `./README.md` work, `README.md` doesn't.
+- The picker lists the repo your terminal is in, or its folder outside a repo. It skips `.git`, `node_modules`, `vendor`, `dist`, `build`, `target`, `Library` and similar folders, plus all hidden folders outside a repo. It looks 10 levels deep and stops at 5,000 files.
+- Files on remote machines are supported in code but haven't been tested on a real one yet.
+
+## Update
 
 ```sh
+git pull
 npm run install-mods
 ```
 
-The script can be run again after an update. It changes these things in `~/.config/herdr-app`:
+To rebuild the two clones after a Herdr update:
 
-1. Copies the mod to `mods/md-viewer`.
-2. Clones Herdr's Files mod as `mods/bc-files`, with two changes: Markdown files open in the viewer, and the panel stays on the terminal's folder while the viewer has focus.
-3. Clones the `main` layout as `layouts/bc-main.json`, uses `bc-files` in it, turns on the terminal link handler, and switches to it the first time. Herdr's own layouts are read-only, so this needs a clone.
-4. Adds `cmd-shift-m` to `keys.json` after saving a backup next to it. If the key is already in use, it is left alone.
+1. Switch to the original layout: `herdr-app do layout.switch '{"name":"main"}'`
+2. Delete `mods/bc-files` and `layouts/bc-main.json`, and `layouts["bc-main"]` from `settings.json` if it's there. Changes you made to the clones are lost.
+3. Run `npm run install-mods`.
 
-The two clones don't receive Herdr's updates. To rebuild them from the current Herdr version, switch to the `main` layout, delete `mods/bc-files` and `layouts/bc-main.json`, delete `layouts["bc-main"]` from `settings.json` if it's there, and run the script again. Changes you made to the clones are lost.
+## Uninstall
 
-Once `keys.json` has been edited, Herdr no longer adds new default shortcuts to it.
-
-### Uninstall
-
-1. Switch to the `main` layout: `herdr-app do layout.switch '{"name":"main"}'`.
-2. Delete `mods/md-viewer`, `mods/bc-files` and `layouts/bc-main.json` from `~/.config/herdr-app`.
+1. Switch to another layout: `herdr-app do layout.switch '{"name":"main"}'`
+2. In `~/.config/herdr-app`, delete `mods/md-viewer`, `mods/bc-files` and `layouts/bc-main.json`.
 3. Remove the `cmd-shift-m` line from `keys.json`, and `layouts["bc-main"]` from `settings.json` if it's there.
 
-### Limits
+## Troubleshooting
 
-- Images show as blank space in Preview: Herdr's renderer doesn't load them, so a document can't contact a server either.
-- Files over 1 MB can't be opened (a Herdr limit).
-- Herdr doesn't make bare file names clickable in the terminal: `docs/plan.md` and `./README.md` work, `README.md` doesn't.
-- The picker lists the repo the terminal is in, or its folder outside a repo. It skips `.git`, `node_modules`, `vendor`, `dist`, `build`, `target`, `Library` and similar folders, plus all hidden folders outside a repo, looks 10 levels deep and stops at 5,000 files.
+| Problem | Try |
+|---|---|
+| `herdr-app: command not found` | Herdr puts it in `~/.local/bin`. Add that folder to your `PATH`. |
+| The installer stops at the first step | Open Herdr and run it again. |
+| "isn't what this script expects (a newer Herdr?)" | Your Herdr version changed the Files mod. Please [open an issue](https://github.com/nemesis312/bc-herdr-mods/issues/new/choose) with your version. |
+| Something looks broken in Herdr | `herdr-app status` lists errors. `Ctrl+Alt+Shift+Escape` is Herdr's reset: it goes back to the default layout and sets your shown layout and `keys.json` aside. |
 
-## Development
+## Contributing
 
-```sh
-npm test                          # path and search logic
-herdr-app check mods/md-viewer    # loads the mod once
-npm run install-mods              # Herdr reloads it in place
-herdr-app shot out.png            # what the window shows
-```
+Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). This project is not affiliated with Herdr.
