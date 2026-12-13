@@ -55,4 +55,4 @@ Keep each pull request to one change. By contributing, you agree that your work 
 
 ## Security
 
-Please don't report vulnerabilities in a public issue. Use [private reporting](https://github.com/nemesis312/bc-herdr-mods/security/advisories/new) instead.
+Please don't report vulnerabilities in a public issue. Use [private reporting](https://github.com/nemesis312/bc-herdr-fileviewer/security/advisories/new) instead.

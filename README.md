@@ -1,8 +1,8 @@
-# bc-herdr-mods
+# bc-herdr-fileviewer
 
-Mods for the [Herdr](https://herdr.dev) desktop app. There is one so far: **md-viewer**, which lets you read Markdown files beside your terminal.
+A file viewer for the [Herdr](https://herdr.dev) desktop app. It opens Markdown files beside your terminal, rendered or as source. In Herdr, the mod is called **md-viewer**.
 
-[![CI](https://github.com/nemesis312/bc-herdr-mods/actions/workflows/ci.yml/badge.svg)](https://github.com/nemesis312/bc-herdr-mods/actions/workflows/ci.yml)
+[![CI](https://github.com/nemesis312/bc-herdr-fileviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/nemesis312/bc-herdr-fileviewer/actions/workflows/ci.yml)
 
 | Preview | Raw |
 |---|---|
@@ -19,8 +19,8 @@ You need:
 With Herdr open, run:
 
 ```sh
-git clone https://github.com/nemesis312/bc-herdr-mods.git
-cd bc-herdr-mods
+git clone https://github.com/nemesis312/bc-herdr-fileviewer.git
+cd bc-herdr-fileviewer
 npm run install-mods
 ```
 
@@ -109,7 +109,7 @@ To rebuild the two clones after a Herdr update:
 |---|---|
 | `herdr-app: command not found` | Herdr puts it in `~/.local/bin`. Add that folder to your `PATH`. |
 | The installer stops at the first step | Open Herdr and run it again. |
-| "isn't what this script expects (a newer Herdr?)" | Your Herdr version changed the Files mod. Please [open an issue](https://github.com/nemesis312/bc-herdr-mods/issues/new/choose) with your version. |
+| "isn't what this script expects (a newer Herdr?)" | Your Herdr version changed the Files mod. Please [open an issue](https://github.com/nemesis312/bc-herdr-fileviewer/issues/new/choose) with your version. |
 | Something looks broken in Herdr | `herdr-app status` lists errors. `Ctrl+Alt+Shift+Escape` is Herdr's reset: it goes back to the default layout and sets your shown layout and `keys.json` aside. |
 
 ## Contributing
